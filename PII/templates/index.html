@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PII Masker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>🔒 PII Masking Tool</h1>
+      <p>Upload your ID image and mask sensitive information automatically.</p>
+
+      <form id="upload-form" action="/upload" method="POST" enctype="multipart/form-data">
+        <input type="file" name="file" accept="image/*" required>
+        <div class="btns">
+          <button class="btn upload" type="submit">Upload & Mask</button>
+        </div>
+      </form>
+
+      <div class="loading hidden" id="loading">
+        <div class="spinner"></div>
+        <span>Processing...</span>
+      </div>
+
+      <div class="preview" id="preview">
+        <img id="masked-image" src="" alt="Masked Preview">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("upload-form");
+    const loading = document.getElementById("loading");
+    const previewImg = document.getElementById("masked-image");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fileInput = form.querySelector('input[type="file"]');
+      if (!fileInput.files.length) return;
+
+      loading.classList.remove("hidden");
+      previewImg.classList.remove("fade-in");
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+
+      try {
+        const response = await fetch("/upload", {
+          method: "POST",
+          body: formData
+        });
+
+        if (!response.ok) throw new Error("Upload failed");
+
+        const blob = await response.blob();
+        previewImg.src = URL.createObjectURL(blob);
+        previewImg.onload = () => previewImg.classList.add("fade-in");
+      } catch (err) {
+        alert("❌ Error processing file.");
+      } finally {
+        loading.classList.add("hidden");
+      }
+    });
+  </script>
+</body>
+</html>
